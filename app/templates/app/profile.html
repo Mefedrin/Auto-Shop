@@ -1,0 +1,72 @@
+{% extends "app/layout.html" %}
+
+{% block content %}
+<div class="py-3">
+    <h2 class="mb-4" style="color: var(--text-primary); font-weight: 800; border-left: 5px solid var(--gd-green); padding-left: 15px;">
+        ЛИЧНЫЙ КАБИНЕТ
+    </h2>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="p-4" style="background: var(--bg-surface); border: 1px solid var(--border-ui); border-radius: 15px;">
+                <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 20px;">
+                    <i class="fas fa-user-circle" style="color: var(--gd-green);"></i> Профиль
+                </h4>
+                <p class="text-secondary mb-2">Логин / Email:</p>
+                <h6 style="font-weight: 600; color: var(--text-primary); word-break: break-all;">
+                    {{ request.user.email|default:request.user.username }}
+                </h6>
+                <hr style="border-color: var(--border-ui);">
+                <a href="{% url 'logout' %}" class="btn btn-outline-danger w-100" style="border-radius: 8px; font-weight: 700;">
+                    <i class="fas fa-sign-out-alt"></i> ВЫЙТИ ИЗ АККАУНТА
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="p-4" style="background: var(--bg-surface); border: 1px solid var(--border-ui); border-radius: 15px;">
+                <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 20px;">
+                    <i class="fas fa-box-open" style="color: var(--gd-green);"></i> История заказов
+                </h4>
+
+                {% if orders %}
+                <div class="table-responsive">
+                    <table class="table" style="color: var(--text-primary);">
+                        <thead>
+                            <tr style="border-color: var(--border-ui); font-size: 13px; color: var(--text-secondary);">
+                                <th>Заказ</th>
+                                <th>Состав</th>
+                                <th>Сумма</th>
+                                <th>Оплата</th>
+                                <th>Доставка</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr style="border-color: var(--border-ui); vertical-align: middle; font-size: 14px;">
+                                <td style="font-weight: 700; color: var(--gd-green);">#{{ order.id }}</td>
+                                <td>
+                                    <span style="display: inline-block; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ order.items_summary }}">
+                                        {{ order.items_summary }}
+                                    </span>
+                                </td>
+                                <td style="font-weight: 700;">{{ order.total_price }} ₽</td>
+                                <td><span class="badge bg-secondary" style="font-weight: 500;">{{ order.payment_bank }}</span></td>
+                                <td class="text-secondary small">{{ order.delivery_date }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-shopping-bag fa-3x text-secondary mb-3" style="opacity: 0.4;"></i>
+                    <p class="text-secondary">У вас пока нет оформленных заказов.</p>
+                    <a href="{% url 'catalog' %}" class="btn text-white mt-2" style="background: var(--gd-green); font-weight: 700; border-radius: 8px;">Перейти в каталог</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

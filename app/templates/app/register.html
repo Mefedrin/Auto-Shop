@@ -1,0 +1,182 @@
+{% extends "app/layout.html" %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-6" style="background: var(--bg-surface); padding: 35px; border-radius: 15px; border: 1px solid var(--border-ui);">
+        <h2 class="mb-4" style="color: var(--text-primary); font-weight: 800; border-left: 5px solid var(--gd-green); padding-left: 15px;">
+            РЕГИСТРАЦИЯ
+        </h2>
+
+        <form method="POST" id="registrationForm" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger py-2" style="border-radius: 8px; font-size: 14px;">
+                <i class="fas fa-exclamation-circle me-1"></i> {{ form.non_field_errors.0 }}
+            </div>
+            {% endif %}
+
+            <!-- Логин: Email или телефон -->
+            <div class="mb-3">
+                <label class="small text-secondary fw-bold mb-1">Email или номер телефона РФ:</label>
+                <input type="text" name="login_id" id="regLoginInput" class="form-control" style="height: 44px;" placeholder="example@mail.ru или +79991234567" value="{{ form.login_id.value|default:'' }}" required autocomplete="username">
+                <div id="regLoginError" class="text-danger small mt-1" style="display: none;">
+                    <i class="fas fa-exclamation-circle me-1"></i> <span id="regLoginErrorText">Введите корректный email или мобильный номер РФ.</span>
+                </div>
+                {% if form.login_id.errors %}
+                <div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i> {{ form.login_id.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Пароль -->
+            <div class="mb-3">
+                <label class="small text-secondary fw-bold mb-1">Пароль (мин. 8 символов, заглавная буква, цифра, спецсимвол):</label>
+                <input type="password" name="password" id="regPasswordInput" class="form-control" style="height: 44px;" placeholder="Придумайте надежный пароль" required autocomplete="new-password">
+                <div id="regPasswordError" class="text-danger small mt-1" style="display: none;">
+                    <i class="fas fa-exclamation-circle me-1"></i> <span id="regPasswordErrorText">Пароль не удовлетворяет требованиям безопасности.</span>
+                </div>
+                {% if form.password.errors %}
+                <div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i> {{ form.password.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Подтверждение пароля -->
+            <div class="mb-4">
+                <label class="small text-secondary fw-bold mb-1">Подтверждение пароля:</label>
+                <input type="password" name="confirm_password" id="regConfirmPasswordInput" class="form-control" style="height: 44px;" placeholder="Повторите введенный пароль" required autocomplete="new-password">
+                <div id="regConfirmError" class="text-danger small mt-1" style="display: none;">
+                    <i class="fas fa-exclamation-circle me-1"></i> Введенные пароли не совпадают.
+                </div>
+                {% if form.confirm_password.errors %}
+                <div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i> {{ form.confirm_password.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <button type="submit" id="regSubmitBtn" class="btn w-100 text-white mb-3" style="background: var(--gd-green); border: none; font-weight: 700; border-radius: 8px; height: 44px;">
+                ЗАРЕГИСТРИРОВАТЬСЯ
+            </button>
+
+            <div class="text-center pt-2">
+                <span class="text-secondary small">Уже зарегистрированы?</span>
+                <a href="{% url 'login' %}" style="color: var(--gd-green); text-decoration: none; font-weight: 600; font-size: 14px;" class="ms-1">Войти</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const loginInput = document.getElementById('regLoginInput');
+        const passInput = document.getElementById('regPasswordInput');
+        const confirmInput = document.getElementById('regConfirmPasswordInput');
+        const submitBtn = document.getElementById('regSubmitBtn');
+        const form = document.getElementById('registrationForm');
+
+        const loginErr = document.getElementById('regLoginError');
+        const loginErrText = document.getElementById('regLoginErrorText');
+        const passErr = document.getElementById('regPasswordError');
+        const passErrText = document.getElementById('regPasswordErrorText');
+        const confirmErr = document.getElementById('regConfirmError');
+
+        function validateLogin(val) {
+            const trimmed = val.trim();
+            if (!trimmed) return { valid: false, msg: 'Поле не может быть пустым.' };
+
+            if (trimmed.includes('@')) {
+                const emailRegex = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;
+                if (!emailRegex.test(trimmed)) {
+                    return { valid: false, msg: 'Введите корректный адрес эл. почты.' };
+                }
+                return { valid: true, msg: '' };
+            }
+
+            const digits = trimmed.replace(/\D/g, '');
+            if (trimmed.startsWith('+') || /^\d/.test(trimmed)) {
+                if (digits.length === 11 && (digits.startsWith('7') || digits.startsWith('8'))) {
+                    return { valid: true, msg: '' };
+                }
+                if (digits.length === 11) {
+                    return { valid: true, msg: '' };
+                }
+                return { valid: false, msg: 'Введите полный номер телефона (11 цифр, начиная с 7 или 8) или email.' };
+            }
+
+            return { valid: false, msg: 'Введите корректный email или номер телефона РФ.' };
+        }
+
+        function validatePassword(p) {
+            if (p.length < 8) {
+                return { valid: false, msg: 'Пароль должен содержать не менее 8 символов.' };
+            }
+            if (!/[A-ZА-ЯЁ]/.test(p)) {
+                return { valid: false, msg: 'Пароль должен содержать хотя бы одну заглавную букву.' };
+            }
+            if (!/[0-9]/.test(p)) {
+                return { valid: false, msg: 'Пароль должен содержать хотя бы одну цифру.' };
+            }
+            if (!/[!@#$%^&*(),.?":{}|<>]/.test(p)) {
+                return { valid: false, msg: 'Пароль должен содержать спецсимвол (!@#$%^&*...).' };
+            }
+            return { valid: true, msg: '' };
+        }
+
+        function validateConfirm(p, c) {
+            return Boolean(c && p === c);
+        }
+
+        function validateLive() {
+            const loginCheck = validateLogin(loginInput.value);
+            const passCheck = validatePassword(passInput.value);
+            const isConfirmOk = validateConfirm(passInput.value, confirmInput.value);
+
+            if (loginInput.value.trim().length > 0 && !loginCheck.valid) {
+                loginErr.style.display = 'block';
+                loginErrText.innerText = loginCheck.msg;
+                loginInput.style.borderColor = '#e74c3c';
+            } else {
+                loginErr.style.display = 'none';
+                loginInput.style.borderColor = (loginCheck.valid && loginInput.value.trim().length > 0) ? 'var(--gd-green)' : 'var(--border-ui)';
+            }
+
+            if (passInput.value.length > 0 && !passCheck.valid) {
+                passErr.style.display = 'block';
+                passErrText.innerText = passCheck.msg;
+                passInput.style.borderColor = '#e74c3c';
+            } else {
+                passErr.style.display = 'none';
+                passInput.style.borderColor = (passCheck.valid && passInput.value.length > 0) ? 'var(--gd-green)' : 'var(--border-ui)';
+            }
+
+            if (confirmInput.value.length > 0 && !isConfirmOk) {
+                confirmErr.style.display = 'block';
+                confirmInput.style.borderColor = '#e74c3c';
+            } else {
+                confirmErr.style.display = 'none';
+                confirmInput.style.borderColor = (isConfirmOk && confirmInput.value.length > 0) ? 'var(--gd-green)' : 'var(--border-ui)';
+            }
+
+            const isFormValid = loginCheck.valid && passCheck.valid && isConfirmOk;
+            submitBtn.disabled = !isFormValid;
+            submitBtn.style.opacity = isFormValid ? '1' : '0.6';
+            submitBtn.style.cursor = isFormValid ? 'pointer' : 'not-allowed';
+        }
+
+        loginInput.addEventListener('input', validateLive);
+        passInput.addEventListener('input', validateLive);
+        confirmInput.addEventListener('input', validateLive);
+
+        validateLive();
+
+        form.addEventListener('submit', function (e) {
+            const loginCheck = validateLogin(loginInput.value);
+            const passCheck = validatePassword(passInput.value);
+            const isConfirmOk = validateConfirm(passInput.value, confirmInput.value);
+
+            if (!loginCheck.valid || !passCheck.valid || !isConfirmOk) {
+                e.preventDefault();
+                validateLive();
+            }
+        });
+    });
+</script>
+{% endblock %}

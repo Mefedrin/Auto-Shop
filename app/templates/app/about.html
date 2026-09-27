@@ -1,0 +1,46 @@
+{% extends "app/layout.html" %}
+
+{% block content %}
+<div class="py-3">
+    <h2 class="mb-4" style="color: var(--text-primary); font-weight: 800; border-left: 5px solid var(--gd-green); padding-left: 15px;">
+        О КОМПАНИИ
+    </h2>
+
+    <div class="p-4 mb-4" style="background: var(--bg-surface); border: 1px solid var(--border-ui); border-radius: 15px;">
+        <h3 style="font-weight: 800; color: var(--gd-green); margin-bottom: 15px;">Green Detiles — автозапчасти с гарантией качества</h3>
+        <p class="text-secondary" style="font-size: 16px; line-height: 1.6;">
+            Мы специализируемся на розничной и оптовой поставке оригинальных автозапчастей и качественных аналогов для легковых автомобилей европейского, азиатского и отечественного производства. В нашем каталоге представлены тысячи проверенных компонентов: от расходников для ТО до сложной оптики, кузовных элементов и агрегатов трансмиссии.
+        </p>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="p-4 text-center h-100" style="background: var(--bg-surface); border: 1px solid var(--border-ui); border-radius: 15px;">
+                <div class="mb-3" style="font-size: 40px; color: var(--gd-green);">
+                    <i class="fas fa-barcode"></i>
+                </div>
+                <h5 style="font-weight: 700; color: var(--text-primary);">Точный подбор по VIN</h5>
+                <p class="text-secondary small mb-0">Система поиска исключает риск ошибки совместимости деталей с конкретной модификацией авто.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4 text-center h-100" style="background: var(--bg-surface); border: 1px solid var(--border-ui); border-radius: 15px;">
+                <div class="mb-3" style="font-size: 40px; color: var(--gd-green);">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h5 style="font-weight: 700; color: var(--text-primary);">Сертифицированные бренды</h5>
+                <p class="text-secondary small mb-0">Сотрудничаем напрямую с официальными поставщиками и заводами-изготовителями автокомпонентов.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4 text-center h-100" style="background: var(--bg-surface); border: 1px solid var(--border-ui); border-radius: 15px;">
+                <div class="mb-3" style="font-size: 40px; color: var(--gd-green);">
+                    <i class="fas fa-shipping-fast"></i>
+                </div>
+                <h5 style="font-weight: 700; color: var(--text-primary);">Быстрая доставка</h5>
+                <p class="text-secondary small mb-0">Собственные складские мощности позволяют формировать и отправлять заказы в день обращения.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

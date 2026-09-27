@@ -1,0 +1,327 @@
+{% extends "app/layout.html" %}
+
+{% block content %}
+<div class="container py-5 text-center d-flex justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="success-container w-100" style="max-width: 550px; background: var(--bg-surface); padding: 40px; border-radius: 20px; border: 2px solid var(--gd-green); box-shadow: 0 15px 35px rgba(46, 204, 113, 0.15);">
+
+        <!-- АНИМАЦИЯ СКЛАДА -->
+        <div class="warehouse-animation-box mb-4">
+            <div class="warehouse-scene">
+                <!-- Конвейер -->
+                <div class="conveyor-element">
+                    <div class="conveyor-belt"></div>
+                </div>
+
+                <!-- Коробка -->
+                <div class="box-element">
+                    <i class="fas fa-box-open"></i>
+                </div>
+
+                <!-- Грузовик -->
+                <div class="truck-element">
+                    <i class="fas fa-truck-moving"></i>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="mb-3" style="font-weight: 800; color: var(--text-primary);">Заказ успешно оформлен!</h2>
+        <p class="text-secondary mb-4" style="font-size: 16px;">
+            Спасибо за покупку, <strong style="color: var(--text-primary);">{{ order.customer_name }}</strong>!<br>
+            Номер вашего заказа: <span class="badge fs-6 mt-2" style="background: var(--gd-green);">#{{ order.id }}</span>
+        </p>
+
+        <!-- Детали заказа -->
+        <div class="order-details text-start mb-4" style="background: var(--bg-body); padding: 20px; border-radius: 12px; border: 1px dashed var(--border-ui);">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small text-secondary">Сумма заказа:</span>
+                <h4 class="mb-0" style="color: var(--gd-green); font-weight: 800;">{{ order.total_price }} ₽</h4>
+            </div>
+            <hr style="border-color: var(--border-ui); margin: 10px 0;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small text-secondary">Способ оплаты:</span>
+                <span class="fw-bold text-end" style="color: var(--text-primary);">{{ order.payment_bank }}</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="small text-secondary">Ожидаемая дата:</span>
+                <span class="fw-bold text-end" style="color: var(--text-primary);">{{ order.delivery_date }}</span>
+            </div>
+        </div>
+
+        <a href="{% url 'catalog' %}" class="btn btn-success w-100 py-3" style="background: var(--gd-green); border: none; font-weight: 700; border-radius: 10px; font-size: 16px; transition: 0.3s;">
+            <i class="fas fa-arrow-left me-2"></i> ВЕРНУТЬСЯ В КАТАЛОГ
+        </a>
+    </div>
+</div>
+
+<!-- Аудиофайлы -->
+<audio id="conveyorSound" src="/media/conveyor.mp3" preload="auto"></audio>
+<audio id="dropSound" src="/media/drop.mp3" preload="auto"></audio>
+<audio id="engineSound" src="/media/engine.mp3" preload="auto"></audio>
+
+<style>
+    .success-container {
+        opacity: 0;
+        transform: translateY(40px);
+        animation: slideUp 0.6s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+    }
+
+    @keyframes slideUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .warehouse-animation-box {
+        height: 80px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: var(--bg-body);
+        border-radius: 10px;
+        border: 1px solid var(--border-ui);
+        overflow: hidden;
+    }
+
+    .warehouse-scene {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: flex-end;
+        padding-bottom: 12px;
+    }
+
+    .conveyor-element {
+        position: absolute;
+        left: 6px;
+        bottom: 15px;
+        width: 130px;
+        height: 8px;
+        background: var(--border-ui);
+        border-radius: 4px;
+    }
+
+    .conveyor-belt {
+        width: 100%;
+        height: 100%;
+        border-radius: 4px;
+        background-image: repeating-linear-gradient(45deg, transparent, transparent 6px, var(--text-secondary) 6px, var(--text-secondary) 12px);
+    }
+
+    .run-belt {
+        animation: beltMove 0.8s linear 1;
+    }
+
+    .run-box {
+        animation: boxAnim 6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+
+    .run-truck {
+        animation: truckAnim 6s ease-in-out forwards;
+    }
+
+    @keyframes beltMove {
+        0% {
+            background-position: 0 0;
+        }
+
+        100% {
+            background-position: 33.94px 0;
+        }
+    }
+
+    .box-element {
+        position: absolute;
+        left: 34px;
+        top: -30px;
+        font-size: 24px;
+        color: var(--gd-green);
+        opacity: 0;
+    }
+
+    @keyframes boxAnim {
+        0% {
+            left: 34px;
+            top: -30px;
+            opacity: 0;
+        }
+
+        10% {
+            opacity: 1;
+        }
+
+        25% {
+            left: 34px;
+            top: 22px;
+            opacity: 1;
+        }
+
+        60% {
+            left: 140px;
+            top: 22px;
+            opacity: 1;
+        }
+
+        70% {
+            left: 140px;
+            top: 22px;
+            opacity: 0;
+        }
+
+        100% {
+            left: 140px;
+            top: 22px;
+            opacity: 0;
+        }
+    }
+
+    .truck-element {
+        position: absolute;
+        left: 140px;
+        bottom: 8px;
+        font-size: 38px;
+        color: var(--text-primary);
+        opacity: 1;
+    }
+
+    @keyframes truckAnim {
+        0% {
+            left: 140px;
+            opacity: 1;
+        }
+
+        50% {
+            left: 140px;
+            opacity: 1;
+        }
+
+        75% {
+            left: 140px;
+            opacity: 1;
+        }
+
+        95% {
+            left: 550px;
+            opacity: 1;
+        }
+
+        100% {
+            left: 550px;
+            opacity: 0;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const conveyor = document.getElementById('conveyorSound');
+        const drop = document.getElementById('dropSound');
+        const engine = document.getElementById('engineSound');
+
+        let audioCtx = null;
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioClass) audioCtx = new AudioClass();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playCustomFallback(type) {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            if (type === 'conveyor') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(120, ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(150, ctx.currentTime + 0.4);
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 1.2);
+            } else if (type === 'drop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(180, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(30, ctx.currentTime + 0.25);
+                gain.gain.setValueAtTime(0.4, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.25);
+            } else if (type === 'engine') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(70, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 2.0);
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 2.2);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 2.2);
+            }
+        }
+
+        function playSound(elem, fallbackType, vol) {
+            if (!elem) {
+                playCustomFallback(fallbackType);
+                return;
+            }
+            elem.volume = vol;
+            elem.currentTime = 0;
+            const p = elem.play();
+            if (p !== undefined) {
+                p.catch(() => {
+                    playCustomFallback(fallbackType);
+                });
+            }
+        }
+
+        function runSequence() {
+            const belt = document.querySelector('.conveyor-belt');
+            const box = document.querySelector('.box-element');
+            const truck = document.querySelector('.truck-element');
+
+            belt.classList.remove('run-belt');
+            box.classList.remove('run-box');
+            truck.classList.remove('run-truck');
+
+            void belt.offsetWidth;
+
+            belt.classList.add('run-belt');
+            box.classList.add('run-box');
+            truck.classList.add('run-truck');
+
+            // 1. Конвейер
+            playSound(conveyor, 'conveyor', 0.6);
+
+            // 2. Падение коробки
+            setTimeout(() => {
+                playSound(drop, 'drop', 0.8);
+            }, 1500);
+
+            // 3. Отъезд грузовика
+            setTimeout(() => {
+                playSound(engine, 'engine', 0.7);
+            }, 3600);
+        }
+
+        runSequence();
+
+        // Разблокировка аудио при клике
+        window.addEventListener('click', function unlockOnClick() {
+            runSequence();
+            window.removeEventListener('click', unlockOnClick);
+        }, { once: true });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "app/layout.html" %}
+
+{% block content %}
+<style>
+    .hero-section {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-ui);
+        border-radius: 20px;
+        padding: 50px;
+        margin-bottom: 40px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+        transition: 0.3s ease;
+    }
+
+    .partner-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-ui);
+        border-left: 6px solid #3498db;
+        border-radius: 16px;
+        padding: 30px;
+        margin-bottom: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+        transition: 0.3s ease;
+    }
+
+    .stat-box {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-ui);
+        border-radius: 14px;
+        padding: 25px;
+        text-align: center;
+        height: 100%;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.04);
+        transition: 0.3s ease;
+    }
+
+        .stat-box h2 {
+            color: var(--gd-green);
+            font-weight: 800;
+        }
+</style>
+
+<div class="container py-4">
+
+    <!-- ГЛАВНЫЙ HERO БАННЕР -->
+    <div class="hero-section">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-success mb-3 px-3 py-2" style="font-weight: 600;">Автозапчасти нового поколения</span>
+                <h1 class="display-5 fw-bold mb-3" style="color: var(--text-primary);">Точный подбор деталей <br><span style="color: var(--gd-green);">по VIN-коду за секунды</span></h1>
+                <p class="lead mb-4" style="color: var(--text-secondary); font-size: 16px;">
+                    Забудьте про ошибки совместимости. Огромная база оригинальных комплектующих, честные цены и молниеносная доставка со склада в Новокузнецке.
+                </p>
+                <div class="d-flex gap-3 justify-content-center justify-content-lg-start">
+                    <a href="{% url 'catalog' %}" class="btn btn-success px-4 py-3" style="background: var(--gd-green); border: none; font-weight: 700; border-radius: 10px;">
+                        <i class="fas fa-cogs me-2"></i> ПЕРЕЙТИ В КАТАЛОГ
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center mt-4 mt-lg-0">
+                <div style="background: rgba(46, 204, 113, 0.1); width: 140px; height: 140px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                    <i class="fas fa-car-crash" style="font-size: 65px; color: var(--gd-green);"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ПАРТНЕРСКИЙ АВТОСЕРВИС -->
+    <div class="partner-card">
+        <div class="d-flex align-items-center gap-4">
+            <div style="background: rgba(52, 152, 219, 0.15); width: 65px; height: 65px; border-radius: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <i class="fas fa-wrench" style="color: #3498db; font-size: 28px;"></i>
+            </div>
+            <div>
+                <h4 class="mb-1" style="font-weight: 700; color: var(--text-primary);">Не знаешь, где установить запчасти или нет гаража?</h4>
+                <p class="mb-0" style="color: var(--text-secondary); font-size: 15px;">Доверься профессионалам партнерского автосервиса: качественный монтаж, специнструмент и гарантия на все виды работ.</p>
+            </div>
+        </div>
+        <a href="https://example-autoservice.ru" target="_blank" class="btn btn-primary px-4 py-3" style="background: #3498db; border: none; font-weight: 700; border-radius: 10px; white-space: nowrap;">
+            <i class="fas fa-external-link-alt me-2"></i> К ПРОФЕССИОНАЛАМ
+        </a>
+    </div>
+
+    <!-- ПРЕИМУЩЕСТВА -->
+    <div class="row g-4">
+        <div class="col-md-3">
+            <div class="stat-box">
+                <h2>10k+</h2>
+                <p class="small mb-0" style="color: var(--text-secondary); font-weight: 600;">Запчастей на складе</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box">
+                <h2>100%</h2>
+                <p class="small mb-0" style="color: var(--text-secondary); font-weight: 600;">Точность поиска по VIN</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box">
+                <h2>60 мин</h2>
+                <p class="small mb-0" style="color: var(--text-secondary); font-weight: 600;">Среднее время выдачи</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box">
+                <h2>24/7</h2>
+                <p class="small mb-0" style="color: var(--text-secondary); font-weight: 600;">Онлайн каталог</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

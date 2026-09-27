@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Выбор банка</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <style>
+        body { background: #1a1d24; color: #fff; padding: 30px; font-family: sans-serif; }
+        .box { background: #272b34; padding: 30px; border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.5); max-width: 580px; margin: 30px auto; }
+        .bank-card { display: block; background: #353b48; border: 2px solid #485460; border-radius: 8px; padding: 15px; margin-bottom: 15px; cursor: pointer; color: #fff; transition: 0.2s; }
+        .bank-card:hover { border-color: #00d2d3; background: #2f3640; }
+        .bank-card input { margin-right: 10px; transform: scale(1.3); }
+        .btn-pay { background: #10ac84; border: none; color: #fff; font-size: 18px; font-weight: bold; padding: 12px; width: 100%; border-radius: 8px; margin-top: 10px; }
+        .btn-pay:hover { background: #1dd1a1; color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2 class="text-center" style="margin-top:0;">Шаг 1: Выбор банка</h2>
+        <p class="text-center text-muted">Сумма к списанию: <b style="color:#ff6b6b;font-size:18px;">{{ order.total_price }} руб.</b></p>
+        <hr style="border-color:#485460;">
+        <form method="POST" action="">
+            {% csrf_token %}
+            <label class="bank-card">
+                <input type="radio" name="bank" value="СборБанк" checked> 🌲 <b>СборБанк</b> (Без комиссии, бонусы Спасибо)
+            </label>
+            <label class="bank-card">
+                <input type="radio" name="bank" value="Тень-Банк"> 🟨 <b>Тень-Банк</b> (Кешбэк 5% на автотовары)
+            </label>
+            <label class="bank-card">
+                <input type="radio" name="bank" value="Альфа-Клик"> 🅰️ <b>Альфа-Клик</b> (Моментальное подтверждение)
+            </label>
+            <button type="submit" class="btn btn-pay">Перейти к запуску мотора ➔</button>
+        </form>
+    </div>
+</body>
+</html>

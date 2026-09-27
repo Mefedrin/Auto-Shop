@@ -1,0 +1,408 @@
+{% extends "app/layout.html" %}
+
+{% block content %}
+<style>
+    .payment-option-card {
+        background-color: var(--input-bg);
+        border: 1px solid var(--border-ui);
+        border-radius: 10px;
+        padding: 12px 16px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+        .payment-option-card:hover {
+            border-color: var(--gd-green);
+            background-color: var(--select-hover);
+        }
+
+        .payment-option-card.selected {
+            border-color: var(--gd-green);
+            background-color: rgba(46, 204, 113, 0.08);
+        }
+
+    .payment-radio {
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--border-ui);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+    }
+
+    .payment-option-card.selected .payment-radio {
+        border-color: var(--gd-green);
+        background-color: var(--gd-green);
+    }
+
+    .payment-radio::after {
+        content: '';
+        width: 8px;
+        height: 8px;
+        background-color: #fff;
+        border-radius: 50%;
+        display: none;
+    }
+
+    .payment-option-card.selected .payment-radio::after {
+        display: block;
+    }
+
+    .sbp-banks-container {
+        display: none;
+        margin-top: 15px;
+        padding: 15px;
+        background-color: var(--bg-body);
+        border: 1px solid var(--border-ui);
+        border-radius: 10px;
+    }
+
+    .sbp-bank-item {
+        background-color: var(--input-bg);
+        border: 1px solid var(--border-ui);
+        border-radius: 8px;
+        padding: 10px 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: all 0.15s;
+    }
+
+        .sbp-bank-item:hover {
+            border-color: var(--gd-green);
+        }
+
+        .sbp-bank-item.selected {
+            border-color: var(--gd-green);
+            background-color: rgba(46, 204, 113, 0.12);
+        }
+</style>
+
+<div class="py-3">
+    <h2 class="mb-4" style="color: var(--text-primary); font-weight: 800; border-left: 5px solid var(--gd-green); padding-left: 15px;">
+        ОФОРМЛЕНИЕ ЗАКАЗА
+    </h2>
+
+    <div class="row g-4">
+        <!-- Контактные данные и способ оплаты -->
+        <div class="col-md-7">
+            <div class="p-4" style="background: var(--bg-surface); border: 1px solid var(--border-ui); border-radius: 15px;">
+                <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 25px;">
+                    <i class="fas fa-user-check" style="color: var(--gd-green);"></i> Контактные данные
+                </h4>
+
+                {% if error_msg %}
+                <div class="alert alert-danger py-2 mb-4" style="border-radius: 8px; font-size: 14px;">
+                    <i class="fas fa-exclamation-circle me-1"></i> {{ error_msg }}
+                </div>
+                {% endif %}
+
+                <form method="POST" id="checkoutOrderForm" novalidate>
+                    {% csrf_token %}
+
+                    <input type="hidden" name="payment_method" id="input-payment" value="СБП (Сборбанк)">
+
+                    <div class="mb-3">
+                        <label class="small text-secondary fw-bold mb-1">ФИО получателя (Имя и Фамилия):</label>
+                        <input type="text" name="customer_name" id="checkoutNameInput" class="form-control" placeholder="Иван Иванов" value="{{ customer_name|default:'' }}" required autocomplete="name">
+                        <div id="checkoutNameError" class="text-danger small mt-1" style="display: none;">
+                            <i class="fas fa-exclamation-circle me-1"></i> <span id="checkoutNameErrorText">Введите реальные имя и фамилию (не менее 2 слов).</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="small text-secondary fw-bold mb-1">Мобильный телефон РФ:</label>
+                        <input type="text" name="phone" id="checkoutPhoneInput" class="form-control" placeholder="+7 (999) 000-00-00" value="{{ phone|default:'' }}" required autocomplete="tel">
+                        <div id="checkoutPhoneError" class="text-danger small mt-1" style="display: none;">
+                            <i class="fas fa-exclamation-circle me-1"></i> Введите полный номер телефона РФ (+7 9XX XXX-XX-XX).
+                        </div>
+                    </div>
+
+                    <!-- Выбор способа оплаты -->
+                    <div class="mb-4">
+                        <label class="small text-secondary fw-bold mb-2">Способ оплаты:</label>
+
+                        <div class="d-flex flex-column gap-2">
+                            <!-- СБП -->
+                            <div class="payment-option-card selected" onclick="selectPaymentType('СБП', this)">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div style="font-size: 22px; color: var(--gd-green); width: 30px; text-align: center;">
+                                        <i class="fas fa-qrcode"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 700; color: var(--text-primary);">СБП (Система быстрых платежей)</div>
+                                        <div class="small text-secondary">Мгновенная оплата через приложение банка</div>
+                                    </div>
+                                </div>
+                                <div class="payment-radio"></div>
+                            </div>
+
+                            <!-- Пародийные банки для СБП -->
+                            <div class="sbp-banks-container" id="sbpBanksBlock" style="display: block;">
+                                <label class="small text-secondary fw-bold mb-2">Выберите банк для оплаты через СБП:</label>
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <div class="sbp-bank-item selected" onclick="selectSbpBank('Сборбанк', this)">
+                                            <i class="fas fa-university text-success fs-5"></i>
+                                            <span style="font-weight: 600; font-size: 13px;">Сборбанк</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="sbp-bank-item" onclick="selectSbpBank('Тень-Банк', this)">
+                                            <i class="fas fa-university text-warning fs-5"></i>
+                                            <span style="font-weight: 600; font-size: 13px;">Тень-Банк</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="sbp-bank-item" onclick="selectSbpBank('Алла-Банк', this)">
+                                            <i class="fas fa-university text-danger fs-5"></i>
+                                            <span style="font-weight: 600; font-size: 13px;">Алла-Банк</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="sbp-bank-item" onclick="selectSbpBank('ВРБ', this)">
+                                            <i class="fas fa-university text-primary fs-5"></i>
+                                            <span style="font-weight: 600; font-size: 13px;">ВРБ</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Банковская карта онлайн -->
+                            <div class="payment-option-card" onclick="selectPaymentType('Банковская карта онлайн', this)">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div style="font-size: 22px; color: var(--gd-green); width: 30px; text-align: center;">
+                                        <i class="fas fa-credit-card"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 700; color: var(--text-primary);">Банковская карта онлайн</div>
+                                        <div class="small text-secondary">МИР, Visa, Mastercard без комиссии</div>
+                                    </div>
+                                </div>
+                                <div class="payment-radio"></div>
+                            </div>
+
+                            <!-- При получении -->
+                            <div class="payment-option-card" onclick="selectPaymentType('При получении в пункте выдачи', this)">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div style="font-size: 22px; color: var(--gd-green); width: 30px; text-align: center;">
+                                        <i class="fas fa-wallet"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 700; color: var(--text-primary);">При получении в пункте выдачи</div>
+                                        <div class="small text-secondary">Оплата наличными или картой на складе</div>
+                                    </div>
+                                </div>
+                                <div class="payment-radio"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="checkoutSubmitBtn" class="btn text-white w-100" style="background: var(--gd-green); border: none; font-weight: 700; border-radius: 8px; height: 46px; font-size: 16px;">
+                        ПОДТВЕРДИТЬ И ОПЛАТИТЬ ЗАКАЗ
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Итоговая сводка -->
+        <div class="col-md-5">
+            <div class="p-4" style="background: var(--bg-surface); border: 1px solid var(--border-ui); border-radius: 15px;">
+                <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 20px;">
+                    <i class="fas fa-receipt" style="color: var(--gd-green);"></i> Итого к оплате
+                </h4>
+
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="border-color: var(--border-ui) !important;">
+                    <span class="text-secondary">Стоимость товаров:</span>
+                    <span style="font-weight: 700; color: var(--text-primary);">{{ total_price }} ₽</span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="border-color: var(--border-ui) !important;">
+                    <span class="text-secondary">Доставка на склад самовывоза:</span>
+                    <span class="text-success fw-bold">Бесплатно</span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-3 mb-4">
+                    <span class="fs-5 fw-bold" style="color: var(--text-primary);">Итого:</span>
+                    <span class="fs-4 fw-bold" style="color: var(--gd-green);">{{ total_price }} ₽</span>
+                </div>
+
+                <div class="p-3" style="background: var(--bg-body); border-radius: 10px; border: 1px solid var(--border-ui);">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-truck text-secondary me-2"></i>
+                        <span class="small text-secondary">Срок поступления: <strong>2 рабочих дня</strong></span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-shield-alt text-secondary me-2"></i>
+                        <span class="small text-secondary">Гарантия на все позиции по чеку</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function selectPaymentType(type, element) {
+        document.querySelectorAll('.payment-option-card').forEach(card => card.classList.remove('selected'));
+        element.classList.add('selected');
+
+        const sbpBlock = document.getElementById('sbpBanksBlock');
+        if (type === 'СБП') {
+            sbpBlock.style.display = 'block';
+            const selectedBank = document.querySelector('.sbp-bank-item.selected');
+            const bankName = selectedBank ? selectedBank.innerText.trim() : 'Сборбанк';
+            document.getElementById('input-payment').value = 'СБП (' + bankName + ')';
+        } else {
+            sbpBlock.style.display = 'none';
+            document.getElementById('input-payment').value = type;
+        }
+    }
+
+    function selectSbpBank(bankName, element) {
+        document.querySelectorAll('.sbp-bank-item').forEach(item => item.classList.remove('selected'));
+        element.classList.add('selected');
+        document.getElementById('input-payment').value = 'СБП (' + bankName + ')';
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const nameInput = document.getElementById('checkoutNameInput');
+        const phoneInput = document.getElementById('checkoutPhoneInput');
+        const submitBtn = document.getElementById('checkoutSubmitBtn');
+        const form = document.getElementById('checkoutOrderForm');
+
+        const nameErr = document.getElementById('checkoutNameError');
+        const nameErrText = document.getElementById('checkoutNameErrorText');
+        const phoneErr = document.getElementById('checkoutPhoneError');
+
+        function validateRealFio(val) {
+            const raw = val.trim();
+            if (!raw) return { valid: false, msg: 'Поле не может быть пустым.' };
+
+            if (!/^[а-яА-ЯёЁa-zA-Z\s\-]+$/.test(raw)) {
+                return { valid: false, msg: 'Имя может содержать только буквы и дефис.' };
+            }
+
+            const words = raw.split(/\s+/).filter(w => w.length > 0);
+
+            if (words.length < 2) {
+                return { valid: false, msg: 'Введите минимум два слова (Имя и Фамилия).' };
+            }
+
+            const lowerWords = words.map(w => w.toLowerCase());
+            const uniqueWords = new Set(lowerWords);
+            if (uniqueWords.size !== lowerWords.length) {
+                return { valid: false, msg: 'Имя и фамилия не могут быть одинаковыми.' };
+            }
+
+            const spamList = ['тест', 'проверка', 'кискис', 'кис', 'йцукен', 'фыва', 'asdf', 'qwer', 'админ', 'пупкин', 'user', 'test'];
+
+            for (let word of words) {
+                const wLower = word.toLowerCase();
+
+                if (wLower.length < 2) {
+                    return { valid: false, msg: 'Каждое слово должно быть длиннее 1 буквы.' };
+                }
+
+                if (spamList.includes(wLower)) {
+                    return { valid: false, msg: 'Введено тестовое или вымышленное имя.' };
+                }
+
+                if (/(.)\1{2,}/i.test(wLower)) {
+                    return { valid: false, msg: 'Некорректное повторение одинаковых букв.' };
+                }
+
+                if (/^(.{2,3})\1+$/i.test(wLower)) {
+                    return { valid: false, msg: 'Введено бессмысленное повторяющееся значение.' };
+                }
+
+                const hasVowelsRu = /[аеёиоуыэюя]/i.test(wLower);
+                const hasVowelsEn = /[aeiouy]/i.test(wLower);
+                if (!hasVowelsRu && !hasVowelsEn) {
+                    return { valid: false, msg: 'Слово должно содержать гласные буквы.' };
+                }
+            }
+
+            return { valid: true, msg: '' };
+        }
+
+        function checkPhone(val) {
+            const digits = val.replace(/\D/g, '');
+            return digits.length === 11 && (digits.startsWith('79') || digits.startsWith('89'));
+        }
+
+        phoneInput.addEventListener('input', function () {
+            let digits = phoneInput.value.replace(/\D/g, '');
+            if (!digits) {
+                phoneInput.value = '';
+                validateLive();
+                return;
+            }
+
+            if (['7', '8', '9'].includes(digits[0])) {
+                if (digits[0] === '9') digits = '79' + digits.substring(1);
+                if (digits[0] === '8') digits = '79' + digits.substring(2);
+                digits = digits.substring(0, 11);
+
+                let formatted = '+7';
+                if (digits.length > 1) formatted += ' (' + digits.substring(1, 4);
+                if (digits.length >= 5) formatted += ') ' + digits.substring(4, 7);
+                if (digits.length >= 8) formatted += '-' + digits.substring(7, 9);
+                if (digits.length >= 10) formatted += '-' + digits.substring(9, 11);
+
+                phoneInput.value = formatted;
+            } else {
+                phoneInput.value = '+' + digits.substring(0, 15);
+            }
+
+            validateLive();
+        });
+
+        function validateLive() {
+            const fioCheck = validateRealFio(nameInput.value);
+            const isPhoneOk = checkPhone(phoneInput.value);
+
+            if (nameInput.value.trim().length > 0 && !fioCheck.valid) {
+                nameErr.style.display = 'block';
+                nameErrText.innerText = fioCheck.msg;
+                nameInput.style.borderColor = '#e74c3c';
+            } else {
+                nameErr.style.display = 'none';
+                nameInput.style.borderColor = (fioCheck.valid && nameInput.value.trim().length > 0) ? 'var(--gd-green)' : 'var(--border-ui)';
+            }
+
+            if (phoneInput.value.trim().length > 0 && !isPhoneOk) {
+                phoneErr.style.display = 'block';
+                phoneInput.style.borderColor = '#e74c3c';
+            } else {
+                phoneErr.style.display = 'none';
+                phoneInput.style.borderColor = isPhoneOk ? 'var(--gd-green)' : 'var(--border-ui)';
+            }
+
+            const formValid = fioCheck.valid && isPhoneOk;
+            submitBtn.disabled = !formValid;
+            submitBtn.style.opacity = formValid ? '1' : '0.6';
+            submitBtn.style.cursor = formValid ? 'pointer' : 'not-allowed';
+        }
+
+        nameInput.addEventListener('input', validateLive);
+        validateLive();
+
+        form.addEventListener('submit', function (e) {
+            const fioCheck = validateRealFio(nameInput.value);
+            const isPhoneOk = checkPhone(phoneInput.value);
+
+            if (!fioCheck.valid || !isPhoneOk) {
+                e.preventDefault();
+                validateLive();
+            }
+        });
+    });
+</script>
+{% endblock %}

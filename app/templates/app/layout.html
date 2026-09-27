@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} — Green Detiles</title>
+
+    <!-- Bootstrap CSS & FontAwesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-body: #121417;
+            --bg-surface: #1a1d21;
+            --border-ui: #2a2e35;
+            --gd-green: #2ecc71;
+            --gd-green-hover: #27ae60;
+            --cart-orange: #f39c12;
+            --cart-orange-hover: #e67e22;
+            --text-primary: #ffffff;
+            --text-secondary: #9aa0a6;
+            --input-bg: #212429;
+            --input-text: #ffffff;
+            --select-hover: #2a2e35;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-wrapper {
+            flex: 1 0 auto;
+        }
+
+        .footer-sticky {
+            flex-shrink: 0;
+            background-color: var(--bg-surface);
+            border-top: 1px solid var(--border-ui);
+        }
+
+        .navbar-custom {
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-ui);
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 20px;
+            color: var(--text-primary) !important;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-link {
+            color: var(--text-secondary) !important;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+            .nav-link:hover {
+                color: var(--gd-green) !important;
+            }
+
+        .btn-profile-nav {
+            background-color: var(--gd-green);
+            color: #fff !important;
+            font-weight: 700;
+            border-radius: 8px;
+            padding: 7px 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            border: none;
+            transition: background-color 0.2s;
+        }
+
+            .btn-profile-nav:hover {
+                background-color: var(--gd-green-hover);
+            }
+
+        .btn-cart-nav {
+            background-color: var(--cart-orange);
+            color: #fff !important;
+            font-weight: 700;
+            border-radius: 8px;
+            padding: 7px 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            border: none;
+            transition: background-color 0.2s;
+        }
+
+            .btn-cart-nav:hover {
+                background-color: var(--cart-orange-hover);
+            }
+
+        .btn-auth-login {
+            background-color: #2b3038;
+            color: #fff !important;
+            font-weight: 600;
+            border-radius: 8px;
+            padding: 7px 16px;
+            text-decoration: none;
+            transition: background-color 0.2s;
+        }
+
+            .btn-auth-login:hover {
+                background-color: #383e48;
+            }
+
+        .form-control, .form-select {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-ui);
+            color: var(--input-text);
+        }
+
+            .form-control:focus, .form-select:focus {
+                background-color: var(--input-bg);
+                border-color: var(--gd-green);
+                color: var(--input-text);
+                box-shadow: none;
+            }
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <!-- Шапка -->
+        <nav class="navbar navbar-expand-lg navbar-dark navbar-custom py-3">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
+                    <span style="color: var(--gd-green);"><i class="fas fa-car-side"></i></span>
+                    <span>GREEN DETILES</span>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Навигация">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'home' %}"><i class="fas fa-home me-1"></i> Главная</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'catalog' %}"><i class="fas fa-th-large me-1"></i> Каталог</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'about' %}"><i class="fas fa-info-circle me-1"></i> О нас</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'contact' %}"><i class="fas fa-envelope me-1"></i> Контакты</a>
+                        </li>
+                    </ul>
+
+                    <!-- Правая часть с кнопками действий: Профиль слева, Корзина справа -->
+                    <div class="d-flex align-items-center gap-2">
+                        {% if user.is_authenticated %}
+                        <!-- ПРОФИЛЬ -->
+                        <a href="{% url 'profile' %}" class="btn-profile-nav">
+                            <i class="fas fa-user"></i>
+                            <span>Профиль</span>
+                        </a>
+
+                        <!-- КОРЗИНА -->
+                        <a href="{% url 'cart' %}" class="btn-cart-nav">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>Корзина</span>
+                        </a>
+
+                        <!-- Выход -->
+                        <a href="{% url 'logout' %}" class="btn-auth-login ms-1" title="Выйти">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </a>
+                        {% else %}
+                        <!-- КОРЗИНА -->
+                        <a href="{% url 'cart' %}" class="btn-cart-nav">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>Корзина</span>
+                        </a>
+
+                        <!-- ВХОД -->
+                        <a href="{% url 'login' %}" class="btn-auth-login">
+                            Вход
+                        </a>
+
+                        <!-- РЕГИСТРАЦИЯ -->
+                        <a href="{% url 'register' %}" class="btn-profile-nav">
+                            Регистрация
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="container my-4">
+            {% block content %}
+            {% endblock %}
+        </main>
+    </div>
+
+    <!-- Sticky Footer -->
+    <footer class="footer-sticky py-3 mt-auto">
+        <div class="container text-center">
+            <span class="text-secondary small">
+                &copy; {{ year|default:"2026" }} <strong>Green Detiles</strong>. Магазин качественных автозапчастей. Все права защищены.
+            </span>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

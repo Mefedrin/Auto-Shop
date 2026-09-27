@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Выбор способа оплаты</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f4f6f9;
+            padding-top: 40px;
+            padding-bottom: 40px;
+        }
+
+        .main-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+
+        .bank-card {
+            border-radius: 10px;
+            color: #ffffff;
+            padding: 20px;
+            margin-bottom: 18px;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+            border: 3px solid transparent;
+        }
+
+            .bank-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+            }
+
+            .bank-card.selected {
+                border-color: #111111;
+                box-shadow: 0 0 12px rgba(0,0,0,0.35);
+            }
+
+        .bank-sbor {
+            background: linear-gradient(135deg, #107c41, #21a366);
+        }
+
+        .bank-tbank {
+            background: linear-gradient(135deg, #ffdd2d, #fbc02d);
+            color: #222222 !important;
+        }
+
+        .bank-alpha {
+            background: linear-gradient(135deg, #ef3124, #b71c1c);
+        }
+
+        .bank-radio {
+            transform: scale(1.6);
+            margin-top: 15px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8 col-md-offset-2">
+                <div class="main-card">
+                    <div class="text-center" style="margin-bottom: 25px;">
+                        <h2 style="margin-top: 0;">💳 Шаг 1: Выбор платёжной системы</h2>
+                        <p class="lead">Сумма к оплате: <strong class="text-danger">{{ order.total_price }} руб.</strong></p>
+                        <p class="text-muted">Выберите банк, через который будет производиться оплата:</p>
+                    </div>
+
+                    <form method="POST" action="">
+                        {% csrf_token %}
+
+                        <div class="bank-card bank-sbor selected" onclick="chooseBank('СборБанк', this)">
+                            <div class="row">
+                                <div class="col-xs-2 text-center">
+                                    <input type="radio" name="bank" id="radio_sbor" value="СборБанк" checked="checked" class="bank-radio">
+                                </div>
+                                <div class="col-xs-10">
+                                    <h3 style="margin-top: 0;">🌲 СборБанк Онлайн</h3>
+                                    <p style="margin-bottom: 0;">Оплата без комиссии и моментальное зачисление бонусов.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bank-card bank-tbank" onclick="chooseBank('Тень-Банк', this)">
+                            <div class="row">
+                                <div class="col-xs-2 text-center">
+                                    <input type="radio" name="bank" id="radio_tbank" value="Тень-Банк" class="bank-radio">
+                                </div>
+                                <div class="col-xs-10">
+                                    <h3 style="margin-top: 0;">🟨 Тень-Банк</h3>
+                                    <p style="margin-bottom: 0;">Повышенный кешбэк на категорию «Автотовары и сервис».</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bank-card bank-alpha" onclick="chooseBank('Альфа-Клик', this)">
+                            <div class="row">
+                                <div class="col-xs-2 text-center">
+                                    <input type="radio" name="bank" id="radio_alpha" value="Альфа-Клик" class="bank-radio">
+                                </div>
+                                <div class="col-xs-10">
+                                    <h3 style="margin-top: 0;">🅰️ Альфа-Клик</h3>
+                                    <p style="margin-bottom: 0;">Быстрый перевод по системе быстрых платежей (СБП).</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center" style="margin-top: 25px;">
+                            <button type="submit" class="btn btn-primary btn-lg" style="padding: 12px 35px; font-size: 17px; border-radius: 25px;">
+                                Перейти к подтверждению ➔
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function chooseBank(name, element) {
+            var cards = document.querySelectorAll('.bank-card');
+            for (var i = 0; i < cards.length; i++) {
+                cards[i].classList.remove('selected');
+            }
+            element.classList.add('selected');
+
+            var radio = element.querySelector('input[type="radio"]');
+            if (radio) radio.checked = true;
+        }
+    </script>
+
+</body>
+</html>

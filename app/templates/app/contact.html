@@ -1,0 +1,288 @@
+{% extends "app/layout.html" %}
+
+{% block content %}
+<div class="py-3">
+    <h2 class="mb-4" style="color: var(--text-primary); font-weight: 800; border-left: 5px solid var(--gd-green); padding-left: 15px;">
+        КОНТАКТЫ
+    </h2>
+
+    <div class="row g-4">
+        <!-- Контактные данные -->
+        <div class="col-md-6">
+            <div class="p-4 h-100" style="background: var(--bg-surface); border: 1px solid var(--border-ui); border-radius: 15px;">
+                <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 25px;">
+                    <i class="fas fa-headset" style="color: var(--gd-green);"></i> Связаться с нами
+                </h4>
+
+                <div class="d-flex align-items-start mb-4">
+                    <div class="me-3" style="font-size: 24px; color: var(--gd-green); width: 35px;">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1" style="font-weight: 700; color: var(--text-primary);">Адрес главного склада:</h6>
+                        <p class="text-secondary mb-0">г. Москва, ул. Автомобильная, д. 12, стр. 3</p>
+                        <small class="text-secondary">Пункт самовывоза запчастей и склад</small>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start mb-4">
+                    <div class="me-3" style="font-size: 24px; color: var(--gd-green); width: 35px;">
+                        <i class="fas fa-phone-alt"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1" style="font-weight: 700; color: var(--text-primary);">Телефоны:</h6>
+                        <p class="mb-1">
+                            <a href="tel:+78005553535" style="color: var(--gd-green); text-decoration: none; font-weight: 700;">+7 (800) 555-35-35</a>
+                            <span class="text-secondary small">(Бесплатно по РФ)</span>
+                        </p>
+                        <p class="mb-0">
+                            <a href="tel:+74951234567" style="color: var(--text-primary); text-decoration: none;">+7 (495) 123-45-67</a>
+                            <span class="text-secondary small">(Отдел подбора по VIN)</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start mb-4">
+                    <div class="me-3" style="font-size: 24px; color: var(--gd-green); width: 35px;">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1" style="font-weight: 700; color: var(--text-primary);">Электронная почта:</h6>
+                        <p class="mb-1">Отдел заказов: <a href="mailto:order@greendetiles.ru" style="color: var(--gd-green); text-decoration: none;">order@greendetiles.ru</a></p>
+                        <p class="mb-0">Техподдержка: <a href="mailto:support@greendetiles.ru" style="color: var(--gd-green); text-decoration: none;">support@greendetiles.ru</a></p>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start">
+                    <div class="me-3" style="font-size: 24px; color: var(--gd-green); width: 35px;">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1" style="font-weight: 700; color: var(--text-primary);">Режим работы:</h6>
+                        <p class="text-secondary mb-1">Пн — Пт: с 09:00 до 20:00</p>
+                        <p class="text-secondary mb-0">Сб — Вс: с 10:00 до 18:00</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Форма обратной связи -->
+        <div class="col-md-6">
+            <div class="p-4 h-100" style="background: var(--bg-surface); border: 1px solid var(--border-ui); border-radius: 15px;">
+                <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 25px;">
+                    <i class="fas fa-paper-plane" style="color: var(--gd-green);"></i> Напишите нам
+                </h4>
+
+                <form id="contactFeedbackForm" novalidate>
+                    <div class="mb-3">
+                        <label class="small text-secondary fw-bold mb-1">Ваше имя (Имя и Фамилия):</label>
+                        <input type="text" id="contactNameInput" class="form-control" placeholder="Иван Иванов" required autocomplete="name">
+                        <div id="contactNameError" class="text-danger small mt-1" style="display: none;">
+                            <i class="fas fa-exclamation-circle me-1"></i> <span id="contactNameErrorText">Введите реальные имя и фамилию (не менее 2 слов).</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="small text-secondary fw-bold mb-1">Телефон РФ или Email:</label>
+                        <input type="text" id="contactContactInput" class="form-control" placeholder="+7 (999) 000-00-00 или email@example.com" required autocomplete="off">
+                        <div id="contactContactError" class="text-danger small mt-1" style="display: none;">
+                            <i class="fas fa-exclamation-circle me-1"></i> Укажите корректный телефон РФ (+7 9XX...) или email.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="small text-secondary fw-bold mb-1">Сообщение / Запрос по VIN:</label>
+                        <textarea id="contactMessageInput" class="form-control" rows="4" placeholder="Укажите интересующую деталь или VIN-код автомобиля..." style="height: auto;" required></textarea>
+                        <div id="contactMessageError" class="text-danger small mt-1" style="display: none;">
+                            <i class="fas fa-exclamation-circle me-1"></i> Сообщение должно содержать не менее 5 символов.
+                        </div>
+                    </div>
+
+                    <button type="submit" id="contactSubmitBtn" class="btn text-white w-100" style="background: var(--gd-green); border: none; font-weight: 700; border-radius: 8px; height: 42px;">
+                        ОТПРАВИТЬ СООБЩЕНИЕ
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const nameInput = document.getElementById('contactNameInput');
+        const contactInput = document.getElementById('contactContactInput');
+        const msgInput = document.getElementById('contactMessageInput');
+        const form = document.getElementById('contactFeedbackForm');
+        const submitBtn = document.getElementById('contactSubmitBtn');
+
+        const nameErr = document.getElementById('contactNameError');
+        const nameErrText = document.getElementById('contactNameErrorText');
+        const contactErr = document.getElementById('contactContactError');
+        const msgErr = document.getElementById('contactMessageError');
+
+        // Продвинутая валидация реального ФИО против фиктивных и бессмысленных значений
+        function validateRealFio(val) {
+            const raw = val.trim();
+            if (!raw) return { valid: false, msg: 'Поле не может быть пустым.' };
+
+            // Разрешены только буквы и дефис
+            if (!/^[а-яА-ЯёЁa-zA-Z\s\-]+$/.test(raw)) {
+                return { valid: false, msg: 'Имя может содержать только буквы и дефис.' };
+            }
+
+            const words = raw.split(/\s+/).filter(w => w.length > 0);
+
+            if (words.length < 2) {
+                return { valid: false, msg: 'Введите минимум два слова (Имя и Фамилия).' };
+            }
+
+            // Запрет совпадения имени и фамилии ("кис кис", "иван иван", "тест тест")
+            const lowerWords = words.map(w => w.toLowerCase());
+            const uniqueWords = new Set(lowerWords);
+            if (uniqueWords.size !== lowerWords.length) {
+                return { valid: false, msg: 'Имя и фамилия не могут быть одинаковыми.' };
+            }
+
+            const spamList = ['тест', 'проверка', 'кискис', 'кис', 'йцукен', 'фыва', 'asdf', 'qwer', 'админ', 'пупкин', 'user', 'test'];
+
+            for (let word of words) {
+                const wLower = word.toLowerCase();
+
+                if (wLower.length < 2) {
+                    return { valid: false, msg: 'Каждое слово должно быть длиннее 1 буквы.' };
+                }
+
+                if (spamList.includes(wLower)) {
+                    return { valid: false, msg: 'Введено тестовое или вымышленное имя.' };
+                }
+
+                // Запрет 3 и более одинаковых букв подряд ("ааа", "ббб")
+                if (/(.)\1{2,}/i.test(wLower)) {
+                    return { valid: false, msg: 'Некорректное повторение одинаковых букв.' };
+                }
+
+                // Запрет зацикленных слогов ("баба", "кискис", "муму")
+                if (/^(.{2,3})\1+$/i.test(wLower)) {
+                    return { valid: false, msg: 'Введено бессмысленное повторяющееся значение.' };
+                }
+
+                // Проверка наличия хотя бы одной гласной буквы в слове
+                const hasVowelsRu = /[аеёиоуыэюя]/i.test(wLower);
+                const hasVowelsEn = /[aeiouy]/i.test(wLower);
+                if (!hasVowelsRu && !hasVowelsEn) {
+                    return { valid: false, msg: 'Слово должно содержать гласные буквы.' };
+                }
+            }
+
+            return { valid: true, msg: '' };
+        }
+
+        function checkPhoneOrEmail(val) {
+            const trimmed = val.trim();
+            if (trimmed.includes('@')) {
+                return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(trimmed);
+            }
+            const digits = trimmed.replace(/\D/g, '');
+            return digits.length === 11 && (digits.startsWith('79') || digits.startsWith('89'));
+        }
+
+        function checkMsg(val) {
+            return val.trim().length >= 5;
+        }
+
+        // Автоматическая маска при вводе телефона
+        contactInput.addEventListener('input', function () {
+            let val = contactInput.value;
+            if (val.includes('@') || /[a-zA-Z]/.test(val)) {
+                validateLive();
+                return;
+            }
+
+            let digits = val.replace(/\D/g, '');
+            if (!digits) {
+                contactInput.value = '';
+                validateLive();
+                return;
+            }
+
+            if (['7', '8', '9'].includes(digits[0])) {
+                if (digits[0] === '9') digits = '79' + digits.substring(1);
+                if (digits[0] === '8') digits = '79' + digits.substring(2);
+                digits = digits.substring(0, 11);
+
+                let formatted = '+7';
+                if (digits.length > 1) formatted += ' (' + digits.substring(1, 4);
+                if (digits.length >= 5) formatted += ') ' + digits.substring(4, 7);
+                if (digits.length >= 8) formatted += '-' + digits.substring(7, 9);
+                if (digits.length >= 10) formatted += '-' + digits.substring(9, 11);
+
+                contactInput.value = formatted;
+            } else {
+                contactInput.value = '+' + digits.substring(0, 15);
+            }
+
+            validateLive();
+        });
+
+        function validateLive() {
+            const fioCheck = validateRealFio(nameInput.value);
+            const isContactOk = checkPhoneOrEmail(contactInput.value);
+            const isMsgOk = checkMsg(msgInput.value);
+
+            if (nameInput.value.trim().length > 0 && !fioCheck.valid) {
+                nameErr.style.display = 'block';
+                nameErrText.innerText = fioCheck.msg;
+                nameInput.style.borderColor = '#e74c3c';
+            } else {
+                nameErr.style.display = 'none';
+                nameInput.style.borderColor = (fioCheck.valid && nameInput.value.trim().length > 0) ? 'var(--gd-green)' : 'var(--border-ui)';
+            }
+
+            if (contactInput.value.trim().length > 0 && !isContactOk) {
+                contactErr.style.display = 'block';
+                contactInput.style.borderColor = '#e74c3c';
+            } else {
+                contactErr.style.display = 'none';
+                contactInput.style.borderColor = isContactOk ? 'var(--gd-green)' : 'var(--border-ui)';
+            }
+
+            if (msgInput.value.trim().length > 0 && !isMsgOk) {
+                msgErr.style.display = 'block';
+                msgInput.style.borderColor = '#e74c3c';
+            } else {
+                msgErr.style.display = 'none';
+                msgInput.style.borderColor = isMsgOk ? 'var(--gd-green)' : 'var(--border-ui)';
+            }
+
+            const formValid = fioCheck.valid && isContactOk && isMsgOk;
+            submitBtn.disabled = !formValid;
+            submitBtn.style.opacity = formValid ? '1' : '0.6';
+            submitBtn.style.cursor = formValid ? 'pointer' : 'not-allowed';
+        }
+
+        nameInput.addEventListener('input', validateLive);
+        msgInput.addEventListener('input', validateLive);
+
+        validateLive();
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const fioCheck = validateRealFio(nameInput.value);
+            const isContactOk = checkPhoneOrEmail(contactInput.value);
+            const isMsgOk = checkMsg(msgInput.value);
+
+            if (!fioCheck.valid || !isContactOk || !isMsgOk) {
+                validateLive();
+                return;
+            }
+
+            alert('Спасибо за обращение! Ваше сообщение принято, менеджер свяжется с вами.');
+            form.reset();
+            nameInput.style.borderColor = 'var(--border-ui)';
+            contactInput.style.borderColor = 'var(--border-ui)';
+            msgInput.style.borderColor = 'var(--border-ui)';
+            validateLive();
+        });
+    });
+</script>
+{% endblock %}
