@@ -8,7 +8,7 @@ SECRET_KEY = 'your-secret-key-auto-shop'
 DEBUG = True
 
 ALLOWED_HOSTS = ['*']
-CSRF_TRUSTED_ORIGINS = ['https://mefedrin-auto-shop-ff4a.twc1.net']
+CSRF_TRUSTED_ORIGINS = ['mefedrin-auto-shop-f244.twc1.net']
 # Определение приложений
 INSTALLED_APPS = [
     'jazzmin', # Красивая админка (должна быть выше django.contrib.admin)
