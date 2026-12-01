@@ -8,7 +8,7 @@ SECRET_KEY = 'your-secret-key-auto-shop'
 DEBUG = True
 
 ALLOWED_HOSTS = ['*']
-CSRF_TRUSTED_ORIGINS = ['greendetails.net']
+CSRF_TRUSTED_ORIGINS = ['goreflex.ru']
 # Определение приложений
 INSTALLED_APPS = [
     'jazzmin', # Красивая админка (должна быть выше django.contrib.admin)
